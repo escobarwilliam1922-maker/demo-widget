@@ -18,6 +18,7 @@ class _LoginPageState extends State<LoginPage> {
 
   String _displayedUsername = "";
   String _displayedPassword = "";
+  bool _isSubmitting = false;
 
   @override
   void dispose() {
@@ -33,9 +34,9 @@ class _LoginPageState extends State<LoginPage> {
     setState(() {
       _displayedUsername = username;
       _displayedPassword = password;
+      _isSubmitting = true;
     });
 
-    // Simpan status sesi & username ke SharedPreferences
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('is_logged_in', true);
     await prefs.setString(
@@ -44,44 +45,109 @@ class _LoginPageState extends State<LoginPage> {
     );
 
     if (!mounted) return;
+    setState(() {
+      _isSubmitting = false;
+    });
 
-    // Navigasi ke Halaman Utama menggunakan Named Routing
     Navigator.pushReplacementNamed(context, '/home');
   }
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
-      appBar: AppBar(title: const Text("Halaman Login Mahasiswa")),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          children: [
-            const HeaderLogin(judul: "Portal Login Mahasiswa"),
-            const SizedBox(height: 24),
-            InputField(
-              controller: _usernameController,
-              hint: "NIM / Username",
-              icon: Icons.person,
+      backgroundColor: const Color(0xFFF3F6FB),
+      appBar: AppBar(
+        elevation: 0,
+        backgroundColor: const Color(0xFF071533),
+        foregroundColor: Colors.white,
+        title: const Text(
+          "Portal Autentikasi • Tugas 4",
+          style: TextStyle(fontWeight: FontWeight.w700),
+        ),
+        actions: [
+          TextButton.icon(
+            onPressed: () => Navigator.pushReplacementNamed(context, '/'),
+            icon: const Icon(Icons.sports_soccer, color: Color(0xFFFFC107), size: 18),
+            label: const Text(
+              "Splash",
+              style: TextStyle(color: Color(0xFFFFC107), fontWeight: FontWeight.w700),
             ),
-            const SizedBox(height: 16),
-            InputField(
-              controller: _passwordController,
-              hint: "Password",
-              icon: Icons.lock,
-              isPassword: true,
+          ),
+        ],
+      ),
+      body: Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              const Color(0xFF071533).withValues(alpha: 0.08),
+              const Color(0xFFF3F6FB),
+            ],
+          ),
+        ),
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 460),
+              child: Card(
+                elevation: 4,
+                shadowColor: Colors.black.withValues(alpha: 0.08),
+                color: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                  side: BorderSide(color: colorScheme.outlineVariant),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const HeaderLogin(judul: "Portal Login Mahasiswa"),
+                      const SizedBox(height: 8),
+                      Text(
+                        "Masuk untuk menyimpan sesi aktif menggunakan SharedPreferences.",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      InputField(
+                        controller: _usernameController,
+                        hint: "NIM / Username",
+                        icon: Icons.person,
+                      ),
+                      const SizedBox(height: 16),
+                      InputField(
+                        controller: _passwordController,
+                        hint: "Password",
+                        icon: Icons.lock,
+                        isPassword: true,
+                      ),
+                      const SizedBox(height: 22),
+                      _isSubmitting
+                          ? const Center(child: CircularProgressIndicator())
+                          : TombolUtama(
+                              label: "Login & Simpan Sesi",
+                              onPressed: _handleLogin,
+                            ),
+                      const SizedBox(height: 20),
+                      KartuHasilLogin(
+                        username: _displayedUsername,
+                        password: _displayedPassword,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
-            const SizedBox(height: 24),
-            TombolUtama(
-              label: "Login",
-              onPressed: _handleLogin,
-            ),
-            const SizedBox(height: 24),
-            KartuHasilLogin(
-              username: _displayedUsername,
-              password: _displayedPassword,
-            ),
-          ],
+          ),
         ),
       ),
     );
