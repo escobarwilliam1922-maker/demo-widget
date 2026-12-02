@@ -181,37 +181,37 @@ class _SplashPageState extends State<SplashPage>
                             ),
                           ),
 
-                          const SizedBox(height: 28),
+                          const SizedBox(height: 24),
 
-                          // Emblem vektor perisai Arema FC (tanpa file gambar)
-                          SizedBox(
-                            width: 124,
-                            height: 140,
-                            child: CustomPaint(
-                              painter: _AremaShieldPainter(
-                                blue: aremaBlue,
-                                deepBlue: aremaDeepBlue,
-                                gold: aremaGold,
+                          // Foto Gonzales dari lib/assets/gonzales.jpg dengan bingkai eFootball
+                          Container(
+                            width: 148,
+                            height: 148,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(24),
+                              border: Border.all(
+                                color: aremaGold,
+                                width: 3,
                               ),
-                              child: const Center(
-                                child: Padding(
-                                  padding: EdgeInsets.only(bottom: 8),
-                                  child: Text(
-                                    'AFC',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 30,
-                                      fontWeight: FontWeight.w900,
-                                      fontStyle: FontStyle.italic,
-                                      letterSpacing: 1.8,
-                                    ),
-                                  ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: aremaBlue.withValues(alpha: 0.45),
+                                  blurRadius: 24,
+                                  spreadRadius: 2,
                                 ),
+                              ],
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(21),
+                              child: Image.asset(
+                                'lib/assets/gonzales.jpg',
+                                fit: BoxFit.cover,
+                                alignment: Alignment.topCenter,
                               ),
                             ),
                           ),
 
-                          const SizedBox(height: 24),
+                          const SizedBox(height: 22),
 
                           const Text(
                             'AREMA FC',
@@ -292,51 +292,6 @@ class _SplashPageState extends State<SplashPage>
       ),
     );
   }
-}
-
-class _AremaShieldPainter extends CustomPainter {
-  final Color blue;
-  final Color deepBlue;
-  final Color gold;
-
-  const _AremaShieldPainter({
-    required this.blue,
-    required this.deepBlue,
-    required this.gold,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-
-    final path = Path()
-      ..moveTo(w * 0.5, 0)
-      ..lineTo(w, h * 0.2)
-      ..lineTo(w * 0.86, h * 0.72)
-      ..lineTo(w * 0.5, h)
-      ..lineTo(w * 0.14, h * 0.72)
-      ..lineTo(0, h * 0.2)
-      ..close();
-
-    final fill = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [blue, deepBlue],
-      ).createShader(Rect.fromLTWH(0, 0, w, h));
-
-    final border = Paint()
-      ..color = gold
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3;
-
-    canvas.drawPath(path, fill);
-    canvas.drawPath(path, border);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _EFootballPitchLinesPainter extends CustomPainter {

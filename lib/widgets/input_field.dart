@@ -5,6 +5,8 @@ class InputField extends StatelessWidget {
   final String hint;
   final IconData icon;
   final bool isPassword;
+  final String? errorText;
+  final ValueChanged<String>? onChanged;
 
   const InputField({
     super.key,
@@ -12,6 +14,8 @@ class InputField extends StatelessWidget {
     required this.hint,
     required this.icon,
     this.isPassword = false,
+    this.errorText,
+    this.onChanged,
   });
 
   @override
@@ -19,11 +23,21 @@ class InputField extends StatelessWidget {
     return TextField(
       controller: controller,
       obscureText: isPassword,
+      onChanged: onChanged,
       decoration: InputDecoration(
-        prefixIcon: Icon(icon),
         hintText: hint,
+        errorText: errorText,
+        prefixIcon: Icon(icon),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: Colors.grey.shade400),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Color(0xFF0055FF), width: 1.8),
         ),
       ),
     );

@@ -12,8 +12,19 @@ class MyHomePage extends StatefulWidget {
 
 class _MyHomePageState extends State<MyHomePage> {
   final TextEditingController _namaController = TextEditingController();
-  String _namaMahasiswa = "Mahasiswa";
-  String _usernameSesi = "";
+  final TextEditingController _tambahMahasiswaController =
+      TextEditingController();
+
+  final List<String> _mahasiswa = [
+    'Abdillah',
+    'Bintang',
+    'M. Rizki',
+    'Rizki M',
+  ];
+
+  String _namaMahasiswa = 'Mahasiswa';
+  String _usernameSesi = '';
+  String? _errorTambahMahasiswa;
 
   @override
   void initState() {
@@ -24,7 +35,7 @@ class _MyHomePageState extends State<MyHomePage> {
   Future<void> _muatSesi() async {
     final prefs = await SharedPreferences.getInstance();
     final tersimpanNama = prefs.getString('saved_nama');
-    final tersimpanUsername = prefs.getString('saved_username') ?? "";
+    final tersimpanUsername = prefs.getString('saved_username') ?? '';
 
     if (!mounted) return;
     setState(() {
@@ -41,7 +52,7 @@ class _MyHomePageState extends State<MyHomePage> {
 
   Future<void> _ubahNama() async {
     final input = _namaController.text.trim();
-    final namaBaru = input.isNotEmpty ? input : "Mahasiswa";
+    final namaBaru = input.isNotEmpty ? input : 'Mahasiswa';
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('saved_nama', namaBaru);
@@ -53,9 +64,25 @@ class _MyHomePageState extends State<MyHomePage> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text("Nama & sesi berhasil diperbarui di SharedPreferences"),
+        content: Text('Nama & sesi berhasil diperbarui di SharedPreferences'),
       ),
     );
+  }
+
+  void _tambahMahasiswa() {
+    final namaBaru = _tambahMahasiswaController.text.trim();
+    if (namaBaru.isEmpty) {
+      setState(() {
+        _errorTambahMahasiswa = 'Tidak boleh kosong';
+      });
+      return;
+    }
+
+    setState(() {
+      _errorTambahMahasiswa = null;
+      _mahasiswa.add(namaBaru);
+      _tambahMahasiswaController.clear();
+    });
   }
 
   Future<void> _logout() async {
@@ -71,6 +98,7 @@ class _MyHomePageState extends State<MyHomePage> {
   @override
   void dispose() {
     _namaController.dispose();
+    _tambahMahasiswaController.dispose();
     super.dispose();
   }
 
@@ -85,29 +113,28 @@ class _MyHomePageState extends State<MyHomePage> {
         backgroundColor: const Color(0xFF071533),
         foregroundColor: Colors.white,
         title: const Text(
-          "Dashboard Mahasiswa",
+          'Dashboard Mahasiswa',
           style: TextStyle(fontWeight: FontWeight.w700),
         ),
         actions: [
           IconButton(
             onPressed: () => Navigator.pushReplacementNamed(context, '/'),
-            tooltip: "Lihat Splash Screen",
+            tooltip: 'Lihat Splash Screen',
             icon: const Icon(Icons.sports_soccer, color: Color(0xFFFFC107)),
           ),
           IconButton(
             onPressed: _logout,
-            tooltip: "Logout",
+            tooltip: 'Logout',
             icon: const Icon(Icons.logout),
           ),
         ],
       ),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      body: SafeArea(
+        child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 680),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            child: ListView(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
               children: [
                 // Kartu profil & status sesi
                 Container(
@@ -154,7 +181,7 @@ class _MyHomePageState extends State<MyHomePage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              "Selamat Datang, $_namaMahasiswa!",
+                              'Selamat Datang, $_namaMahasiswa!',
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 20,
@@ -173,7 +200,7 @@ class _MyHomePageState extends State<MyHomePage> {
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: Text(
-                                  "Sesi Aktif: $_usernameSesi",
+                                  'Sesi Aktif: $_usernameSesi',
                                   style: const TextStyle(
                                     color: Color(0xFFFFC107),
                                     fontSize: 12,
@@ -190,7 +217,7 @@ class _MyHomePageState extends State<MyHomePage> {
 
                 const SizedBox(height: 20),
 
-                // Kartu pengaturan nama & sesi
+                // Kartu pengaturan nama & sesi SharedPreferences
                 Card(
                   elevation: 2,
                   color: Colors.white,
@@ -204,7 +231,7 @@ class _MyHomePageState extends State<MyHomePage> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         const Text(
-                          "Perbarui Nama Profil (SharedPreferences)",
+                          'Perbarui Nama Profil (SharedPreferences)',
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
@@ -213,19 +240,19 @@ class _MyHomePageState extends State<MyHomePage> {
                         const SizedBox(height: 14),
                         InputField(
                           controller: _namaController,
-                          hint: "Masukkan Nama Mahasiswa Baru",
+                          hint: 'Masukkan Nama Mahasiswa Baru',
                           icon: Icons.edit,
                         ),
                         const SizedBox(height: 14),
                         TombolUtama(
-                          label: "Simpan & Ganti Nama",
+                          label: 'Simpan & Ganti Nama',
                           onPressed: _ubahNama,
                         ),
                         const SizedBox(height: 10),
                         OutlinedButton.icon(
                           onPressed: _logout,
                           icon: const Icon(Icons.logout),
-                          label: const Text("Logout & Hapus Sesi"),
+                          label: const Text('Logout & Hapus Sesi'),
                           style: OutlinedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 13),
                             shape: RoundedRectangleBorder(
@@ -240,7 +267,7 @@ class _MyHomePageState extends State<MyHomePage> {
 
                 const SizedBox(height: 20),
 
-                // Daftar komponen Tugas 4
+                // Kartu tambah data mahasiswa & daftar mahasiswa dinamis
                 Card(
                   elevation: 2,
                   color: Colors.white,
@@ -248,35 +275,101 @@ class _MyHomePageState extends State<MyHomePage> {
                     borderRadius: BorderRadius.circular(18),
                     side: BorderSide(color: colorScheme.outlineVariant),
                   ),
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                          child: Text(
-                            "Ringkasan Fitur Tugas 4",
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                            ),
+                        const Text(
+                          'Tambah data mahasiswa',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
-                        ListTile(
-                          leading: Icon(Icons.check_circle, color: Colors.green),
-                          title: Text("Splash Screen Arema FC (eFootball Style)"),
-                          subtitle: Text("Tanpa gambar eksternal, transisi otomatis & tombol lanjut"),
+                        const SizedBox(height: 10),
+                        InputField(
+                          controller: _tambahMahasiswaController,
+                          hint: 'Tambahkan Nama Mahasiswa',
+                          icon: Icons.person_add,
+                          errorText: _errorTambahMahasiswa,
+                          onChanged: (_) {
+                            if (_errorTambahMahasiswa != null) {
+                              setState(() {
+                                _errorTambahMahasiswa = null;
+                              });
+                            }
+                          },
                         ),
-                        ListTile(
-                          leading: Icon(Icons.check_circle, color: Colors.green),
-                          title: Text("Named Routing (/, /login, /home, /page_a)"),
-                          subtitle: Text("Navigasi antarhalaman terpusat di MaterialApp"),
+                        const SizedBox(height: 10),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: ElevatedButton(
+                            onPressed: _tambahMahasiswa,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF0055FF),
+                              foregroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                            child: const Text('Tambah'),
+                          ),
                         ),
-                        ListTile(
-                          leading: Icon(Icons.check_circle, color: Colors.green),
-                          title: Text("Manajemen Sesi SharedPreferences"),
-                          subtitle: Text("Menyimpan & menghapus status login serta nama pengguna"),
+                        const SizedBox(height: 14),
+                        const Divider(),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Daftar Mahasiswa',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        ListView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: _mahasiswa.length,
+                          itemBuilder: (context, index) {
+                            return Container(
+                              margin: const EdgeInsets.only(bottom: 8),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF8FAFC),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: Colors.grey.shade200),
+                              ),
+                              child: ListTile(
+                                leading: const CircleAvatar(
+                                  backgroundColor: Color(0xFFEBF1FF),
+                                  child: Icon(
+                                    Icons.person,
+                                    color: Color(0xFF071533),
+                                  ),
+                                ),
+                                title: Text(
+                                  _mahasiswa[index],
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                subtitle: const Text(
+                                  'Mahasiswa Semester 3 - Teknik Komputer',
+                                ),
+                                trailing: const Icon(
+                                  Icons.arrow_forward_ios,
+                                  size: 16,
+                                ),
+                                onTap: () {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text('Dipilih: ${_mahasiswa[index]}'),
+                                    ),
+                                  );
+                                },
+                              ),
+                            );
+                          },
                         ),
                       ],
                     ),

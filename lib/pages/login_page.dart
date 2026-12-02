@@ -16,8 +16,8 @@ class _LoginPageState extends State<LoginPage> {
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
-  String _displayedUsername = "";
-  String _displayedPassword = "";
+  String _displayedUsername = '';
+  String _displayedPassword = '';
   bool _isSubmitting = false;
 
   @override
@@ -63,16 +63,23 @@ class _LoginPageState extends State<LoginPage> {
         backgroundColor: const Color(0xFF071533),
         foregroundColor: Colors.white,
         title: const Text(
-          "Portal Autentikasi • Tugas 4",
+          'Portal Autentikasi • Tugas 4',
           style: TextStyle(fontWeight: FontWeight.w700),
         ),
         actions: [
           TextButton.icon(
             onPressed: () => Navigator.pushReplacementNamed(context, '/'),
-            icon: const Icon(Icons.sports_soccer, color: Color(0xFFFFC107), size: 18),
+            icon: const Icon(
+              Icons.sports_soccer,
+              color: Color(0xFFFFC107),
+              size: 18,
+            ),
             label: const Text(
-              "Splash",
-              style: TextStyle(color: Color(0xFFFFC107), fontWeight: FontWeight.w700),
+              'Splash',
+              style: TextStyle(
+                color: Color(0xFFFFC107),
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],
@@ -107,10 +114,10 @@ class _LoginPageState extends State<LoginPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const HeaderLogin(judul: "Portal Login Mahasiswa"),
+                      const HeaderLogin(judul: 'Portal Login Mahasiswa'),
                       const SizedBox(height: 8),
                       Text(
-                        "Masuk untuk menyimpan sesi aktif menggunakan SharedPreferences.",
+                        'Masuk untuk menyimpan sesi aktif menggunakan SharedPreferences.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 13,
@@ -120,13 +127,13 @@ class _LoginPageState extends State<LoginPage> {
                       const SizedBox(height: 24),
                       InputField(
                         controller: _usernameController,
-                        hint: "NIM / Username",
+                        hint: 'NIM / Username',
                         icon: Icons.person,
                       ),
                       const SizedBox(height: 16),
                       InputField(
                         controller: _passwordController,
-                        hint: "Password",
+                        hint: 'Password',
                         icon: Icons.lock,
                         isPassword: true,
                       ),
@@ -134,7 +141,7 @@ class _LoginPageState extends State<LoginPage> {
                       _isSubmitting
                           ? const Center(child: CircularProgressIndicator())
                           : TombolUtama(
-                              label: "Login & Simpan Sesi",
+                              label: 'Login & Simpan Sesi',
                               onPressed: _handleLogin,
                             ),
                       const SizedBox(height: 20),
